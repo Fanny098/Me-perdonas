@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>¿Me perdonas?</title>
+<style>
+  :root{
+    --bg: #2b0b3a;
+    --card: #3b0f56;
+    --accent: #ff7ab6;
+    --text: #fff;
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg,#1b0620 0%, #2b0b3a 60%);
+    color:var(--text);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .card{
+    width:min(520px, 92vw);
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.05));
+    border-radius:16px;
+    padding:28px;
+    box-shadow:0 8px 30px rgba(0,0,0,0.5);
+    position:relative;
+    overflow:hidden;
+    text-align:center;
+  }
+
+  h1{
+    margin:0 0 8px;
+    font-size:1.6rem;
+    letter-spacing: -0.5px;
+  }
+  p.sub{
+    margin:0 0 22px;
+    opacity:0.9;
+  }
+
+  .buttons{
+    height:180px; /* espacio para que los botones se muevan */
+    position:relative;
+  }
+
+  button{
+    -webkit-tap-highlight-color: transparent;
+    border:0;
+    cursor:pointer;
+    padding:14px 22px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:1.05rem;
+    transition: transform .18s ease, box-shadow .18s ease, left .2s ease, top .2s ease;
+    position:absolute;
+    user-select:none;
+  }
+
+  #yes{
+    background: linear-gradient(90deg,#ffd1e8, #ff7ab6);
+    color:#3a0028;
+    left:50%;
+    transform:translate(-50%,0) scale(1);
+    top:34%;
+    box-shadow: 0 8px 20px rgba(255,122,182,0.25);
+  }
+
+  #no{
+    background:transparent;
+    border:2px solid rgba(255,255,255,0.12);
+    color:var(--text);
+    left:14%;
+    top:64%;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  }
+
+  /* estilo cuando sí crece */
+  #yes.grow{
+    transform:translate(-50%,0) scale(1.25);
+    box-shadow: 0 18px 40px rgba(255,122,182,0.35);
+  }
+
+  /* pequeño texto final */
+  .result{
+    margin-top:18px;
+    font-size:1rem;
+    opacity:0;
+    transition: opacity .25s ease, transform .25s ease;
+    transform:translateY(6px);
+  }
+  .result.show{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  /* mensajes bonitos cuando aprueba */
+  .heart{
+    display:inline-block;
+    margin-left:8px;
+    transform:translateY(2px);
+  }
+
+  /* responsivo */
+  @media (max-width:420px){
+    .card{ padding:18px;}
+    h1{ font-size:1.2rem;}
+    button{ font-size:0.95rem; padding:10px 18px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="card" id="card">
+  <h1>¿Me perdonas?</h1>
+  <p class="sub">No quiero que estemos mal. Contesta con sinceridad 💕</p>
+
+  <div class="buttons" id="arena">
+    <button id="yes" aria-label="Sí">Sí</button>
+    <button id="no" aria-label="No">No</button>
+  </div>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+const yesBtn = document.getElementById('yes');
+const noBtn = document.getElementById('no');
+const arena = document.getElementById('arena');
+const result = document.getElementById('result');
+
+let noClicks = 0;
+
+function randomPosForNo(){
+  const pad = 8;
+  const areaW = arena.clientWidth;
+  const areaH = arena.clientHeight;
+
+  const btnW = noBtn.offsetWidth;
+  const btnH = noBtn.offsetHeight;
+
+  const maxLeft = Math.max(0, areaW - btnW - pad);
+  const maxTop = Math.max(0, areaH - btnH - pad);
+
+  const left = Math.round(Math.random() * maxLeft) + pad;
+  const top = Math.round(Math.random() * maxTop) + pad;
+
+  noBtn.style.left = left + 'px';
+  noBtn.style.top = top + 'px';
+}
+
+noBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  noClicks++;
+  yesBtn.classList.add('grow');
+  const scale = 1 + Math.min(0.4, 0.08 * noClicks);
+  yesBtn.style.transform = `translate(-50%,0) scale(${scale})`;
+
+  randomPosForNo();
+
+  if (navigator.vibrate) navigator.vibrate(40);
+
+  if(noClicks >= 6){
+    noBtn.disabled = true;
+    noBtn.style.opacity = '0.35';
+    noBtn.style.cursor = 'default';
+    result.innerHTML = "Bueeeno… ya veo que no quieres — pero yo sí te perdono igual. 💕";
+    result.classList.add('show');
+  }
+});
+
+noBtn.addEventListener('mouseover', () => {
+  if(noBtn.disabled) return;
+  randomPosForNo();
+});
+
+yesBtn.addEventListener('click', () => {
+  yesBtn.classList.add('grow');
+  yesBtn.style.transform = 'translate(-50%,0) scale(1.35)';
+  result.innerHTML = "Te perdono, mi amor. ❤️ Gracias por preocuparte. No quiero que estemos mal — te adoro!";
+  result.classList.add('show');
+
+  noBtn.disabled = true;
+  noBtn.style.opacity = '0.45';
+  noBtn.style.cursor = 'default';
+  yesBtn.disabled = true;
+});
+
+function init(){
+  noBtn.style.left = (arena.clientWidth * 0.12) + 'px';
+  noBtn.style.top = (arena.clientHeight * 0.64) + 'px';
+}
+window.addEventListener('load', init);
+window.addEventListener('resize', init);
+</script>
+
+</body>
+</html>
